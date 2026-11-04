@@ -166,7 +166,7 @@ bool df_vector_empty(const DF_CVECTOR *in_vec);
 	Return values:
 		0: Could not resize;
 		1: No Fault - Resize works as requrested. */
-int df_vector_resize(DF_CVECTOR *in_vec, const size_t new_size, const void* params);
+int df_vector_resize(DF_CVECTOR *in_vec, const size_t new_size, void* params);
 
 /* Changes capacity to new_cap. If new_cap <= in_vec.capacity
 the function does nothing. 
@@ -190,6 +190,13 @@ void df_vector_pop_back(DF_CVECTOR *in_vec);
 	0 - Insertion failed
 	1 - Insertion successful */
 int df_vector_insert(DF_CVECTOR *in_vec, const size_t pos, const void *src);
+
+
+/* Creates a new element at the back of the vector
+    Return values
+    0 - Creation failed
+    1 - Creation suceeded */
+int df_vector_emplace_back(DF_CVECTOR *in_vec, void *param);
 
 /* Changes the capacity to match the size of the vector.
    In the case where the function is called on a vector with size == 0,

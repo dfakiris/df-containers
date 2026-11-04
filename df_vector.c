@@ -322,7 +322,7 @@ bool df_vector_empty(const DF_CVECTOR *in_vec)
 	return true;
 }
 
-int df_vector_resize(DF_CVECTOR *in_vec, const size_t new_size, const void *params)
+int df_vector_resize(DF_CVECTOR *in_vec, const size_t new_size, void *params)
 {
 	if (!in_vec || new_size > SIZE_MAX / in_vec->elem_size)
 		return 0;
@@ -341,7 +341,7 @@ int df_vector_resize(DF_CVECTOR *in_vec, const size_t new_size, const void *para
 			return 0; // exit ealier if reallocation fails.
 		
 
-		for(size_t i = old_size; i < new_size; i++)
+		for (size_t i = old_size; i < new_size; i++)
 		{
 			void *elem = (char*)in_vec->data + i * in_vec->elem_size;
 			if (in_vec->construct)
@@ -546,6 +546,34 @@ int df_vector_insert(DF_CVECTOR *in_vec, const size_t pos, const void *src)
 	in_vec->vec_size++;
 	return 1;
 	
+}
+
+int df_vector_emplace_back(DF_CVECTOR *in_vec, void *param)
+{
+	if (!in_vec)
+		return 0;
+
+	if (in_vec->vec_size == in_vec->capacity)
+	{
+		if (in_vec->capacity > SIZE_MAX/DF_VEC_RESIZE_FACTOR)
+			return 0;
+
+		if (!df_vector_reserve(in_vec, in_vec->capacity == 0 ? 1 : in_vec->capacity * DF_VEC_RESIZE_FACTOR))
+			return 0;
+	}
+
+	// element at size + 1.
+	void *elem = (char*)in_vec->data + in_vec->elem_size * in_vec->vec_size;
+
+	if (in_vec->construct) // Object mode
+		in_vec->construct(elem, param);
+	else if (param && !in_vec->construct)
+		memcpy(elem, param, in_vec->elem_size);
+
+	in_vec->vec_size = in_vec->vec_size + 1;
+
+
+	return 1;
 }
 
 int df_vector_shrink_to_fit(DF_CVECTOR *in_vec)
