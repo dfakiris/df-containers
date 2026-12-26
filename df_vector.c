@@ -298,6 +298,14 @@ void* df_vector_at(const DF_CVECTOR *in_vec, const size_t pos)
 		return NULL;
 }
 
+void* df_vector_data(const DF_CVECTOR *in_vec)
+{
+	if (!in_vec)
+		return NULL;
+
+	return in_vec->data;
+}
+
 void* df_vector_front(const DF_CVECTOR *in_vec)
 {
 	if ((in_vec) && (in_vec -> vec_size > 0))
@@ -567,8 +575,13 @@ int df_vector_emplace_back(DF_CVECTOR *in_vec, void *param)
 
 	if (in_vec->construct) // Object mode
 		in_vec->construct(elem, param);
-	else if (param && !in_vec->construct)
-		memcpy(elem, param, in_vec->elem_size);
+	else
+	{
+		if (param)
+			memcpy(elem, param, in_vec->elem_size);
+		else
+			memset(elem, 0, in_vec->elem_size);
+	}
 
 	in_vec->vec_size = in_vec->vec_size + 1;
 
